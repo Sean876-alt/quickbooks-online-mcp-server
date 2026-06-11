@@ -29,12 +29,26 @@ const client_secret = process.env.QUICKBOOKS_CLIENT_SECRET;
 const refresh_token = process.env.QUICKBOOKS_REFRESH_TOKEN;
 const realm_id = process.env.QUICKBOOKS_REALM_ID;
 const environment = process.env.QUICKBOOKS_ENVIRONMENT || 'sandbox';
+const managed_agent_redirect_uri = 'https://pcwuemzhlrbevgjuncee.supabase.co/functions/v1/qbo-callback';
+const local_dev_redirect_uri = 'http://localhost:8000/callback';
+const auth_mode = process.env.QUICKBOOKS_AUTH_MODE || 'managed-agent';
 // Fix for Issue #5: Use env var with underscore (QUICKBOOKS_REDIRECT_URI)
-const redirect_uri = process.env.QUICKBOOKS_REDIRECT_URI || 'http://localhost:8000/callback';
+const redirect_uri =
+  process.env.QUICKBOOKS_REDIRECT_URI ||
+  (auth_mode === 'local-dev' ? local_dev_redirect_uri : managed_agent_redirect_uri);
 
 // Only throw error if client_id or client_secret is missing
 if (!client_id || !client_secret || !redirect_uri) {
   throw Error("Client ID, Client Secret and Redirect URI must be set in environment variables");
+}
+if (auth_mode !== 'managed-agent' && auth_mode !== 'local-dev') {
+  throw Error(`QUICKBOOKS_AUTH_MODE must be managed-agent or local-dev, got ${auth_mode}`);
+}
+if (auth_mode === 'managed-agent' && redirect_uri !== managed_agent_redirect_uri) {
+  throw Error('Managed-agent auth requires the registered Supabase callback URI');
+}
+if (auth_mode === 'local-dev' && redirect_uri !== local_dev_redirect_uri) {
+  throw Error('Local-dev auth requires the localhost callback URI');
 }
 
 class QuickbooksClient {

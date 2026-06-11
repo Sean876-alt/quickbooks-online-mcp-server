@@ -64,6 +64,8 @@ QUICKBOOKS_REFRESH_TOKEN=your_refresh_token
 QUICKBOOKS_REALM_ID=your_realm_id
 ```
 
+Managed-agent auth defaults to `https://pcwuemzhlrbevgjuncee.supabase.co/functions/v1/qbo-callback`. Set `QUICKBOOKS_AUTH_MODE=local-dev` only if a localhost redirect has been separately registered.
+
 `.env` is gitignored so your real credentials stay local.
 
 ### Claude Code Integration
@@ -352,7 +354,7 @@ Complete CRUD operations are available for all entity types:
 1. Go to the [Intuit Developer Portal](https://developer.intuit.com/)
 2. Create a new app or select an existing one
 3. Get the **Client ID** and **Client Secret** from the app's keys section
-4. Add `http://localhost:8000/callback` to the app's Redirect URIs
+4. Add `https://pcwuemzhlrbevgjuncee.supabase.co/functions/v1/qbo-callback` to the app's Redirect URIs for managed-agent mode. Use a separately registered localhost URI only if you explicitly enable local-dev mode.
 
 ### Option 1: Using Environment Variables (Recommended)
 
@@ -433,7 +435,7 @@ If you encounter connection errors:
 
 1. Verify all environment variables are set correctly
 2. Check that tokens are valid and not expired
-3. Ensure the QuickBooks app has the correct redirect URIs
+3. Ensure the QuickBooks app has the correct redirect URI for the selected auth mode
 4. For sandbox testing, use `QUICKBOOKS_ENVIRONMENT=sandbox`
 
 ---
